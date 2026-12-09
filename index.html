@@ -248,6 +248,13 @@ footer {
 .sell-status { color:var(--muted); font-size:12px; margin-top:10px; }
 @media(min-width:601px) { .sell-item { flex-basis:126px; } }
 </style>
+
+<style>
+#sell .sell-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:9px; overflow:visible; }
+#sell .sell-item { display:block; width:100%; min-width:0; max-width:none; padding:0; aspect-ratio:1; overflow:hidden; }
+#sell .sell-item img { display:block; width:100%; height:100%; aspect-ratio:1; object-fit:cover; }
+#sell .sell-item-content { display:none; }
+</style>
 </head>
 <body>
 <main class="page">
@@ -303,7 +310,7 @@ footer {
       <h2>Vinyl for Sale</h2>
       <span class="small">Records from my collection</span>
     </div>
-    <p class="sell-intro">A few records from my Discogs collection. Scroll to explore.</p>
+    <p class="sell-intro">A few records from my Discogs collection.</p>
     <div class="sell-grid" id="sell-grid" aria-live="polite"></div>
     <p class="sell-status" id="sell-status">Discover my current vinyl listings on Discogs.</p>
     <a class="sell-link" href="https://www.discogs.com/seller/Vincent_Deeper/profile" target="_blank" rel="noopener noreferrer">SHOP ALL RECORDS ON DISCOGS ↗</a>
@@ -493,7 +500,9 @@ footer {
       title: 'The Nervous Track',
       image: 'assets/vinyl/the-nervous-track.jpg',
       url: 'https://www.discogs.com/shop/item/2455524983'
-    }
+    },
+    { artist: 'Nina Simone', title: 'Blackbird', image: 'assets/vinyl/blackbird.jpg', url: 'https://www.discogs.com/shop/item/2455526462' },
+    { artist: 'Louie Vega', title: 'Vince Montana Tribute', image: 'assets/vinyl/vince-montana-tribute.jpg', url: 'https://www.discogs.com/shop/item/2455522688' }
   ];
 
   listings.forEach(item => {
@@ -517,11 +526,11 @@ footer {
 
     card.appendChild(image);
     body.appendChild(title);
-    card.appendChild(body);
+    card.setAttribute('aria-label', item.artist + ' — ' + item.title);
     grid.appendChild(card);
   });
 
-  status.textContent = 'Selected records · Swipe to explore · Buy on Discogs.';
+  status.textContent = 'Selected records · Buy on Discogs.';
 })();
 </script>
 </body>
