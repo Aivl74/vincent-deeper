@@ -468,47 +468,42 @@ footer {
   const grid = document.getElementById('sell-grid');
   const status = document.getElementById('sell-status');
   if (!grid || !status) return;
-  const api = 'https://api.discogs.com/users/Vincent_Deeper/inventory?status=for%20sale&sort=listed&sort_order=desc&per_page=12&page=1';
-  fetch(api, { headers: { Accept: 'application/vnd.discogs.v2.discogs+json' } })
-    .then(response => { if (!response.ok) throw new Error('Discogs API ' + response.status); return response.json(); })
-    .then(data => {
-      const listings = Array.isArray(data.listings) ? data.listings.filter(item => item.status === 'For Sale') : [];
-      if (!listings.length) { status.textContent = 'Browse the current selection on Discogs.'; return; }
-      listings.forEach(item => {
-        const release = item.release || {};
-        const card = document.createElement('a');
-        card.className = 'sell-item';
-        card.href = item.uri && /^https:\/\/www\.discogs\.com\//.test(item.uri)
-          ? item.uri : 'https://www.discogs.com/sell/item/' + encodeURIComponent(item.id);
-        card.target = '_blank';
-        card.rel = 'noopener noreferrer';
-        const img = document.createElement('img');
-        const imgUrl = release.thumbnail || '';
-        if (/^https:\/\//.test(imgUrl)) { img.src = imgUrl; img.alt = release.description || 'Vinyl record'; img.loading = 'lazy'; }
-        const body = document.createElement('div');
-        body.className = 'sell-item-content';
-        const title = document.createElement('div');
-        title.className = 'sell-item-title';
-        title.textContent = release.description || 'Vinyl record';
-        const details = document.createElement('div');
-        details.className = 'sell-item-meta';
-        details.textContent = [item.condition, item.sleeve_condition].filter(Boolean).join(' · ');
-        const price = document.createElement('div');
-        price.className = 'sell-item-price';
-        const value = item.price && Number(item.price.value);
-        price.textContent = Number.isFinite(value) && item.price.currency
-          ? new Intl.NumberFormat('fr-FR',{style:'currency',currency:item.price.currency}).format(value)
-          : 'View price on Discogs';
-        if (img.src) card.appendChild(img);
-        body.append(title,details,price);
-        card.appendChild(body);
-        grid.appendChild(card);
-      });
-      status.textContent = 'Latest listings · Swipe to explore · Buy on Discogs.';
-    })
-    .catch(() => {
-      status.textContent = 'View the latest available records directly in my Discogs shop.';
-    });
+
+  const listings = [
+    {
+      artist: 'Louie Vega',
+      title: 'Let It Go',
+      image: 'data:image/jpeg;base64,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',
+      url: 'https://www.discogs.com/shop/item/2455523243'
+    }
+  ];
+
+  listings.forEach(item => {
+    const card = document.createElement('a');
+    card.className = 'sell-item';
+    card.href = item.url;
+    card.target = '_blank';
+    card.rel = 'noopener noreferrer';
+
+    const image = document.createElement('img');
+    image.src = item.image;
+    image.alt = item.artist + ' — ' + item.title;
+    image.loading = 'lazy';
+
+    const body = document.createElement('div');
+    body.className = 'sell-item-content';
+
+    const title = document.createElement('div');
+    title.className = 'sell-item-title';
+    title.textContent = item.artist + ' — ' + item.title;
+
+    card.appendChild(image);
+    body.appendChild(title);
+    card.appendChild(body);
+    grid.appendChild(card);
+  });
+
+  status.textContent = 'Selected records · Swipe to explore · Buy on Discogs.';
 })();
 </script>
 </body>
